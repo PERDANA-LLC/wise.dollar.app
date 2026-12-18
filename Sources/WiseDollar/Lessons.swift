@@ -155,6 +155,17 @@ struct LessonView: View {
                                 MarkdownView(text: s.body)
                             }.id(s.id)
                         }
+                        let used = store.notes(forLesson: lesson.id)
+                        if !used.isEmpty {
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text("The money notes behind this lesson").font(.title2.bold()).padding(.top, 10)
+                                Text("This lesson is built from these \(used.count) video summaries. Read them as written; the lesson above adds the Wise Dollar check.")
+                                    .foregroundStyle(.secondary)
+                                ForEach(used) { x in
+                                    Button("\(x.n). \(x.title)") { page = .note(x.n) }.buttonStyle(.link).multilineTextAlignment(.leading)
+                                }
+                            }
+                        }
                         Divider()
                         HStack {
                             Text("Done reading? Check what you learned.").foregroundStyle(.secondary)

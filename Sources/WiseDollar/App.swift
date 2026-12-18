@@ -29,6 +29,8 @@ struct WiseDollarApp: App {
 enum Page: Hashable {
     case home, compare, timeline, ladder, cashflow, debts, findExtra, assumptions, learn
     case lesson(Int)
+    case notes
+    case note(Int)
 }
 
 struct ContentView: View {
@@ -51,6 +53,7 @@ struct ContentView: View {
                 }
                 Section("Learn") {
                     Label("All lessons", systemImage: "graduationcap.fill").tag(Page.learn)
+                    Label("Money notes (\(store.notes.count))", systemImage: "note.text").tag(Page.notes)
                     ForEach(store.lessons) { l in
                         HStack {
                             Text("\(l.id)").font(.caption.bold()).frame(width: 18, height: 18)
@@ -86,12 +89,18 @@ struct ContentView: View {
                     case .learn: LessonsHome(page: $page)
                     case .lesson(let n):
                         if let l = store.lessons.first(where: { $0.id == n }) { LessonView(lesson: l, page: $page).id(l.id) }
+                    case .notes: NotesListView(page: $page)
+                    case .note(let n):
+                        if let x = store.notes.first(where: { $0.n == n }) { NoteView(note: x, page: $page).id(n) }
                     }
                 }
             }
         }
         .environment(\.openURL, OpenURLAction { url in
             if let l = store.lesson(fileName: url.lastPathComponent) { page = .lesson(l.id); return .handled }
+            // Money note sites (perdana-llc.github.io/money.N) open inside the app.
+            if url.host == "perdana-llc.github.io", let m = url.path.firstMatch(of: /money\.(\d+)/), let n = Int(m.1),
+               store.notes.contains(where: { $0.n == n }) { page = .note(n); return .handled }
             if url.scheme == "http" || url.scheme == "https" { return .systemAction }
             return .discarded
         })

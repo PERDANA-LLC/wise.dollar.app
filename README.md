@@ -9,6 +9,8 @@ Build and open (needs Xcode or the Command Line Tools, and git; the build script
 open "build/Wise Dollar.app"
 ```
 
+The app also has **Money notes**: all 85 of Thomas's money video summary notes (MoneyNotes/ in the web repo), searchable, each linked to the lessons that use it; lessons 9 to 17 list the notes behind them.
+
 ---
 
 

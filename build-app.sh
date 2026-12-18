@@ -23,6 +23,7 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/Content"
 cp .build/release/WiseDollar "$APP/Contents/MacOS/WiseDollar"
 cp -R "$SRCDIR/Lessons" "$APP/Contents/Resources/Content/Lessons"
+[ -d "$SRCDIR/MoneyNotes" ] && cp -R "$SRCDIR/MoneyNotes" "$APP/Contents/Resources/Content/MoneyNotes"
 [ -f AppIcon.icns ] && cp AppIcon.icns "$APP/Contents/Resources/"
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

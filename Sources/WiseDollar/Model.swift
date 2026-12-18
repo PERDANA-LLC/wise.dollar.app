@@ -248,6 +248,7 @@ final class Store: ObservableObject {
     @Published var lessons: [Lesson] = []
     @Published var completed: Set<Int> = []
     @Published var bestScores: [Int: Int] = [:]
+    @Published var notes: [MoneyNote] = []
 
     private let defaults = UserDefaults.standard
     private static let key = "wiseDollar.inputs.v1"
@@ -265,6 +266,7 @@ final class Store: ObservableObject {
             bestScores = Dictionary(uniqueKeysWithValues: d.compactMap { k, v in Int(k).map { ($0, v) } })
         }
         loadLessons()
+        loadNotes()
     }
 
     private func save() {
@@ -301,6 +303,20 @@ final class Store: ObservableObject {
         }
     }
     func lesson(fileName: String) -> Lesson? { lessons.first { $0.fileName == fileName } }
+
+    // MARK: money notes (Content/MoneyNotes: notes.json and <n>.md)
+    func loadNotes() {
+        guard let folder = contentFolder() else { return }
+        let url = folder.appendingPathComponent("MoneyNotes/notes.json")
+        guard let data = try? Data(contentsOf: url),
+              let index = try? JSONDecoder().decode(MoneyNoteIndex.self, from: data) else { notes = []; return }
+        notes = index.notes
+    }
+    func noteText(_ n: Int) -> String {
+        guard let folder = contentFolder() else { return "" }
+        return (try? String(contentsOf: folder.appendingPathComponent("MoneyNotes/\(n).md"), encoding: .utf8)) ?? ""
+    }
+    func notes(forLesson id: Int) -> [MoneyNote] { notes.filter { $0.lessons.contains { $0.id == id } } }
 
     func markComplete(_ lesson: Lesson, score: Int) {
         completed.insert(lesson.id)
